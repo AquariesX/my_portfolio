@@ -6,20 +6,27 @@ import Footer from "@/components/sections/Footer";
 import Hero from "@/components/sections/Hero";
 import Projects from "@/components/sections/Projects";
 import Skills from "@/components/sections/Skills";
+import CommandPalette from "@/components/command-palette/CommandPalette";
+import ProjectCaseStudy from "@/components/projects/ProjectCaseStudy";
+import { ProjectDrawerProvider } from "@/components/projects/ProjectDrawerContext";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-night text-gray-100">
-      <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Experience />
-        <Projects />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+    <ProjectDrawerProvider>
+      <div className="min-h-screen bg-night text-white">
+        <Navbar />
+        <main>
+          <Hero />
+          <About />
+          <Skills />
+          <Experience />
+          <Projects />
+          <Contact />
+        </main>
+        <Footer />
+        <ProjectCaseStudy />
+        <CommandPalette />
+      </div>
+    </ProjectDrawerProvider>
   );
 }

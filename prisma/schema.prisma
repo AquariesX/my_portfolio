@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("ADMIN")
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Project {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  shortTitle     String
+  category       String
+  description    String
+  longDescription String  @db.Text
+  image          String?
+  type           String
+  techStack      String
+  role           String   @default("")
+  duration       String?
+  status         String   @default("Private / Completed")
+  technologies   Json     @default("[]")
+  screenshots    Json     @default("[]")
+  architecture   Json     @default("[]")
+  features       Json     @default("[]")
+  challenges     Json     @default("[]")
+  accentGradient String   @default("from-kiwi/15 via-emerald-500/10 to-transparent")
+  previewTag     String   @default("")
+  githubUrl      String?
+  demoUrl        String?
+  featured       Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  isPublished    Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isActive, isPublished, sortOrder])
+}
+
+model Skill {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  category      String
+  shortCategory String   @default("Technology")
+  level         Int
+  icon          String?
+  isActive      Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model Experience {
+  id               String   @id @default(cuid())
+  company          String
+  role             String
+  type             String   @default("Full-time")
+  location         String   @default("")
+  startDate        String
+  endDate          String?
+  description      String   @db.Text
+  responsibilities Json     @default("[]")
+  tech             Json     @default("[]")
+  isCurrent        Boolean  @default(false)
+  isActive         Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model Education {
+  id           String   @id @default(cuid())
+  institution  String
+  degree       String
+  fieldOfStudy String   @default("")
+  startDate    String
+  endDate      String?
+  description  String   @db.Text
+  isCurrent    Boolean  @default(false)
+  isActive     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+model Profile {
+  id                  String   @id @default(cuid())
+  name                String
+  shortName           String   @default("Qasim")
+  title               String
+  bio                 String   @db.Text
+  heroEyebrow         String   @default("// Hello, World!")
+  headlineRoles       Json     @default("[]")
+  heroBio             String   @db.Text @default("")
+  primaryCtaText      String   @default("View Projects")
+  secondaryCtaText    String   @default("Contact Me")
+  floatingSnippets    Json     @default("[]")
+  aboutParagraphs     Json     @default("[]")
+  highlights          Json     @default("[]")
+  stats               Json     @default("[]")
+  ecosystemTags       Json     @default("[]")
+  email               String
+  phone               String   @default("Available on request")
+  github              String?
+  linkedin            String?
+  location            String?
+  timezone            String   @default("Asia/Karachi")
+  contactIntro        String   @db.Text @default("")
+  availableForWork    Boolean  @default(true)
+  availabilityLabel   String   @default("AVAILABLE FOR WORK")
+  availabilitySubtext String   @default("Available for Flutter mobile apps, full-stack Next.js builds, and product UI/UX collaborations.")
+  siteTitle           String   @default("Qasim | Software Engineer & Flutter Developer")
+  siteDescription     String   @db.Text @default("")
+  siteKeywords        Json     @default("[]")
+  resumeEnabled       Boolean  @default(true)
+  resumeHeadline      String   @default("Software Engineer & Flutter Developer")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([createdAt])
+  @@index([isRead])
+}
+
+model ContactRateLimit {
+  key         String   @id
+  count       Int      @default(1)
+  windowStart DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

@@ -5,6 +5,7 @@ import "@fontsource/jetbrains-mono/500.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "./globals.css";
+import MotionProvider from "@/components/ui/MotionProvider";
 
 export const metadata: Metadata = {
   title: "Qasim | Software Engineer & Flutter Developer",
@@ -29,10 +30,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className="bg-night text-gray-100 antialiased"
+        className="bg-night text-white antialiased"
         style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
       >
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

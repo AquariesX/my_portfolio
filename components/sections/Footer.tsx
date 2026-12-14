@@ -28,7 +28,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-night-100 border-t border-night-300">
+    <footer className="bg-night border-t border-[rgba(137,233,0,0.15)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12">
         <div className="grid sm:grid-cols-3 gap-10 mb-10">
           {/* Brand */}
@@ -42,7 +42,7 @@ export default function Footer() {
                 &lt;Qasim /&gt;
               </span>
             </div>
-            <p className="text-gray-500 text-sm leading-relaxed max-w-xs">
+            <p className="text-ash text-sm leading-relaxed max-w-xs">
               Software Engineer crafting elegant mobile apps and scalable web
               solutions with a passion for clean code and great UX.
             </p>
@@ -59,9 +59,10 @@ export default function Footer() {
             <div className="grid grid-cols-2 gap-x-4 gap-y-2">
               {navLinks.map((link) => (
                 <button
+                  type="button"
                   key={link.label}
                   onClick={() => handleNavClick(link.href)}
-                  className="text-left text-gray-500 hover:text-kiwi transition-colors text-sm"
+                  className="text-left text-ash hover:text-kiwi transition-colors text-sm cursor-pointer"
                 >
                   {link.label}
                 </button>
@@ -77,15 +78,15 @@ export default function Footer() {
             >
               Connect
             </h4>
-            <div className="space-y-2.5 mb-5">
+            <div className="space-y-2 mb-5">
               <a
                 href="mailto:qasimali09810@gmail.com"
-                className="block text-gray-500 hover:text-kiwi transition-colors text-sm"
+                className="block text-ash hover:text-kiwi transition-colors text-sm"
                 style={{ fontFamily: "var(--font-jetbrains), monospace" }}
               >
                 qasimali09810@gmail.com
               </a>
-              <p className="text-gray-600 text-xs">
+              <p className="text-ash/70 text-xs">
                 Mandi Bahauddin, Punjab, Pakistan
               </p>
             </div>
@@ -94,9 +95,9 @@ export default function Footer() {
                 <a
                   key={label}
                   href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-2 rounded-lg bg-night-200 border border-night-300 text-gray-500 hover:text-kiwi hover:border-kiwi/30 transition-all duration-200 hover:scale-110"
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className="p-2.5 rounded-lg bg-night-200 border border-[rgba(137,233,0,0.15)] text-ash hover:text-kiwi hover:border-kiwi/45 transition-all duration-200 hover:-translate-y-0.5"
                   aria-label={label}
                 >
                   <Icon size={16} />
@@ -107,23 +108,24 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-8 border-t border-night-300 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="pt-8 border-t border-[rgba(137,233,0,0.12)] flex flex-col sm:flex-row items-center justify-between gap-4">
           <p
-            className="text-gray-600 text-xs flex items-center gap-1.5"
+            className="text-ash/70 text-xs flex items-center gap-1.5"
             style={{ fontFamily: "var(--font-jetbrains), monospace" }}
           >
             Copyright {new Date().getFullYear()} Qasim. Built with{" "}
-            <Heart size={11} className="text-kiwi fill-kiwi" /> using Next.js &
+            <Heart size={11} className="text-kiwi fill-kiwi" /> using Next.js &amp;
             Framer Motion
           </p>
 
           <button
+            type="button"
             onClick={scrollToTop}
-            className="flex items-center gap-2 text-xs text-gray-600 hover:text-kiwi transition-all duration-200 group"
+            className="flex items-center gap-2 text-xs text-ash hover:text-kiwi transition-all duration-200 group cursor-pointer"
             style={{ fontFamily: "var(--font-jetbrains), monospace" }}
           >
             Back to top
-            <span className="p-1 rounded bg-night-200 border border-night-300 group-hover:border-kiwi/30 transition-colors">
+            <span className="p-1.5 rounded bg-night-200 border border-[rgba(137,233,0,0.15)] group-hover:border-kiwi/45 transition-colors">
               <ArrowUp size={12} />
             </span>
           </button>

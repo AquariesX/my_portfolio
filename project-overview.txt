@@ -1,0 +1,367 @@
+================================================================================
+PORTFOLIO APP - COMPLETE PROJECT OVERVIEW, COMPONENTS & SECTIONS
+================================================================================
+
+1. PROJECT SUMMARY
+--------------------------------------------------------------------------------
+Project Name   : portfolio-app (v0.1.0)
+Owner / Author : Qasim Ali (Qasim)
+Location       : Mandi Bahauddin, Punjab, Pakistan
+Role           : Software Engineer & Flutter Developer
+Framework      : Next.js 16.2.4 (App Router) + React 19.2.4 + TypeScript 5
+Styling        : Tailwind CSS v4 (@tailwindcss/postcss) + custom theme tokens
+Animations     : Framer Motion 12.38.0
+Icons          : Lucide React 1.14.0
+Fonts          : JetBrains Mono (@fontsource/jetbrains-mono) & Inter / sans-serif
+Database / ORM : PostgreSQL + Prisma 7.8.0 (@prisma/client, @prisma/adapter-pg)
+Other Packages : pg 8.22.0, puppeteer-core 25.9.0
+
+Current Architecture State:
+- The public portfolio (/) is fully built with rich animations, dark theme,
+  kiwi-green accents (#89E900), and currently renders hardcoded client-side data.
+- A Prisma PostgreSQL schema (prisma/schema.prisma) and an Admin Panel UI
+  (/admin/*) are scaffolded as "Phase 1 UI" (static placeholders ready to be
+  connected to authentication and database CRUD APIs in later phases).
+
+
+2. DIRECTORY STRUCTURE
+--------------------------------------------------------------------------------
+portfolio-app/
+|-- app/
+|   |-- globals.css                  # Tailwind v4 theme, animations, glow utilities
+|   |-- layout.tsx                   # Root HTML layout, SEO metadata, JetBrains Mono
+|   |-- page.tsx                     # Main public portfolio page
+|   |-- favicon.ico                  # Site favicon
+|   |-- admin/
+|       |-- layout.tsx               # Wraps admin pages with AdminShell
+|       |-- page.tsx                 # Redirects /admin -> /admin/dashboard
+|       |-- login/page.tsx           # Admin login UI (Phase 1 placeholder)
+|       |-- dashboard/page.tsx       # Admin overview metrics
+|       |-- hero/page.tsx            # Hero section CMS placeholder
+|       |-- about/page.tsx           # About section CMS placeholder
+|       |-- skills/page.tsx          # Skills table CMS placeholder
+|       |-- experience/page.tsx      # Experience list CMS placeholder
+|       |-- projects/page.tsx        # Projects grid CMS placeholder
+|       |-- contact/page.tsx         # Contact & links CMS placeholder
+|       |-- settings/page.tsx        # Site & theme settings placeholder
+|-- components/
+|   |-- ui/
+|   |   |-- Navbar.tsx               # Fixed top navigation bar & mobile drawer
+|   |-- sections/
+|   |   |-- Hero.tsx                 # #home - Landing & typed role intro
+|   |   |-- About.tsx                # #about - Bio, terminal card, stats, highlights
+|   |   |-- Skills.tsx               # #skills - Skill progress cards & tool pills
+|   |   |-- Experience.tsx           # #experience - Work & education timeline
+|   |   |-- Projects.tsx             # #projects - Featured project cards
+|   |   |-- Contact.tsx              # #contact - Contact info & mailto form
+|   |   |-- Footer.tsx               # Site footer, quick links & back-to-top
+|   |-- admin/
+|       |-- AdminShell.tsx           # Admin layout shell (sidebar + header)
+|       |-- AdminSidebar.tsx         # Fixed/responsive admin navigation sidebar
+|       |-- AdminHeader.tsx          # Sticky admin top bar with dynamic title
+|       |-- AdminPageCard.tsx        # Shared page header & card wrapper
+|-- lib/
+|   |-- prisma.ts                    # Singleton PrismaClient with PrismaPg adapter
+|-- prisma/
+|   |-- schema.prisma                # Project, Skill, Experience, Profile models
+|   |-- migrations/                  # Initial migration (20260622000000_init)
+|-- public/                          # Default SVGs (file, globe, next, vercel, window)
+|-- next.config.ts                   # Next.js configuration
+|-- prisma.config.ts                 # Prisma CLI & datasource config
+|-- package.json                     # Dependencies and npm scripts (dev, build, start, lint)
+|-- tsconfig.json                    # TypeScript configuration
+|-- eslint.config.mjs                # ESLint configuration
+|-- postcss.config.mjs               # PostCSS configuration
+
+
+3. STYLING, THEME & GLOBAL LAYOUT
+--------------------------------------------------------------------------------
+File: app/layout.tsx
+- Loads JetBrains Mono font weights (300, 400, 500, 600, 700).
+- Sets metadata title: "Qasim | Software Engineer & Flutter Developer".
+- Keywords: Flutter Developer, Software Engineer, Next.js, React, Full-Stack,
+  Mobile Developer.
+- Body classes: "bg-night text-gray-100 antialiased" with --font-space-grotesk.
+
+File: app/globals.css
+- Color Palette (@theme):
+  * --color-night: #222222 (Primary dark background)
+  * --color-night-100: #1a1a1a (Secondary section / sidebar background)
+  * --color-night-200: #2d2d2d (Card surface)
+  * --color-night-300: #333333 (Borders / progress track)
+  * --color-night-400: #3d3d3d (Inner borders)
+  * --color-kiwi: #89E900 (Primary neon-kiwi accent)
+  * --color-kiwi-dark: #6bb800
+  * --color-kiwi-light: #a8f028
+  * --color-kiwi-muted: #1a2e00
+- Custom Effects & Animations:
+  * Smooth scrolling on html, custom 5px kiwi scrollbar, kiwi text selection.
+  * Keyframes: float, blink-cursor, pulse-glow, scan-line.
+  * Utility classes: .animate-float, .animate-float-delayed, .animate-float-slow,
+    .animate-blink-cursor, .animate-pulse-glow, .kiwi-glow, .kiwi-glow-hover,
+    .kiwi-text-glow, .card-glow, .grid-bg (60px x 60px subtle green grid),
+    .noise-bg.
+
+
+4. PUBLIC PORTFOLIO PAGE & SECTIONS (app/page.tsx)
+--------------------------------------------------------------------------------
+app/page.tsx composes the main portfolio in the following top-to-bottom order:
+  1. Navbar
+  2. Hero (#home)
+  3. About (#about)
+  4. Skills (#skills)
+  5. Experience (#experience)
+  6. Projects (#projects)
+  7. Contact (#contact)
+  8. Footer
+
+Detailed Breakdown of Each Component & Section:
+
+4.1 Navbar (components/ui/Navbar.tsx)
+- Type: Client Component ("use client")
+- Behavior:
+  * Fixed top bar that transitions from transparent to blurred dark background
+    (bg-night-100/90 backdrop-blur-md) when scrolled > 20px.
+  * Tracks window scroll position to highlight the active section in real time.
+  * Smooth-scrolls to any target section on click.
+- Elements:
+  * Brand Logo: Terminal icon + "<Qasim />" text with kiwi glow (scrolls to #home).
+  * Desktop Links: Home, About, Skills, Experience, Projects, Contact with
+    Framer Motion shared layoutId ("nav-active") spring highlight pill.
+  * Mobile Menu: Hamburger/Close toggle button revealing an animated dropdown
+    drawer with "> Label" items.
+
+4.2 Hero Section (components/sections/Hero.tsx | id="home")
+- Type: Client Component ("use client")
+- Background: Full-screen (min-h-screen) with grid-bg and centered radial kiwi
+  glow overlay.
+- Floating Code Snippets (visible on lg+ screens):
+  * "flutter build apk --release"
+  * "const [state, setState] = useState()"
+  * "git push origin main"
+  * "npm run dev"
+  * "await FirebaseAuth.signIn()"
+  * "SELECT * FROM users"
+- Main Content:
+  * Eyebrow label: "// Hello, World!"
+  * Heading: "I'm Qasim" with animated kiwi underline bar.
+  * TypedText Component: Animated typewriter effect cycling through 4 roles:
+    1) Software Engineer
+    2) Flutter Developer
+    3) Full-Stack Web Developer
+    4) UI/UX Designer
+  * Bio summary: CS graduate with 2+ years of industry experience building
+    Flutter mobile apps, Next.js web platforms, and intuitive user experiences.
+  * CTA Buttons:
+    - "View Projects" (primary kiwi button -> scrolls to #projects)
+    - "Contact Me" (outlined kiwi button -> scrolls to #contact)
+  * Social Links ("// find me on"):
+    - GitHub (https://github.com/qasimali09810)
+    - LinkedIn (https://linkedin.com/in/qasim)
+    - Email (mailto:qasimali09810@gmail.com)
+  * Bottom Scroll Indicator: Bouncing "scroll" button -> scrolls to #about.
+
+4.3 About Section (components/sections/About.tsx | id="about")
+- Type: Client Component ("use client")
+- Section Header: "// about_me" -> "Who I Am" (uses internal SectionHeader helper).
+- Layout: 2-column responsive grid (lg:grid-cols-2).
+- Left Column:
+  * Three narrative paragraphs covering Qasim's background in Pakistan, BS in
+    Computer Science, 2+ years at RapidTechPro, and full-lifecycle development.
+  * Terminal Info Card ("qasim@portfolio ~ $") with traffic-light dots:
+    - const name = "Qasim Ali"
+    - const role = "Software Engineer"
+    - const location = "Mandi Bahauddin, PK"
+    - const available = true; // open to work
+- Right Column:
+  * 2x2 Stats Grid:
+    1) Years Experience: "2+"
+    2) Projects Completed: "15+"
+    3) Mobile Apps Built: "8+"
+    4) Web Platforms: "6+"
+  * 4 Highlight Cards:
+    1) BS Computer Science (algorithms, software engineering, system design)
+    2) Flutter Expert (clean architecture, state management, Firebase)
+    3) Full-Stack Web (Next.js, React, Node.js, REST APIs, MySQL)
+    4) UI/UX Design (wireframes to final accessible interfaces)
+
+4.4 Skills Section (components/sections/Skills.tsx | id="skills")
+- Type: Client Component ("use client")
+- Section Header: "// tech_stack" -> "Skills & Technologies".
+- Skill Cards Grid (12 items with icon, category badge, animated progress bar,
+  and proficiency percentage):
+  1)  Flutter       | Mobile   | 95%
+  2)  Dart          | Mobile   | 92%
+  3)  React.js      | Frontend | 85%
+  4)  Next.js       | Frontend | 82%
+  5)  TypeScript    | Language | 80%
+  6)  JavaScript    | Language | 88%
+  7)  Firebase      | Backend  | 87%
+  8)  MySQL         | Database | 78%
+  9)  REST APIs     | Backend  | 90%
+  10) UI/UX Design  | Design   | 80%
+  11) Git & GitHub  | Tools    | 88%
+  12) Node.js       | Backend  | 72%
+- Bottom Skill & Tool Tags (11 pills):
+  Provider, Bloc, GetX, Tailwind CSS, Figma, Postman, VS Code, Android Studio,
+  Supabase, JWT, Clean Architecture.
+
+4.5 Experience Section (components/sections/Experience.tsx | id="experience")
+- Type: Client Component ("use client")
+- Section Header: "// work_experience" -> "Experience".
+- Vertical Timeline Layout:
+  1) Work Experience Card:
+     - Role: Software Engineer (Badge: "Current", Type: "Full-time")
+     - Company: RapidTechPro
+     - Period: 2023 - Present
+     - Location: Mandi Bahauddin, Punjab, Pakistan
+     - Summary: Leading mobile and web development projects from design to delivery.
+     - 6 Responsibilities:
+       * Cross-platform Flutter apps (clean architecture, BLoC/Provider, REST APIs)
+       * Full-stack web solutions (Next.js, React, Node.js, MySQL)
+       * RESTful API design & third-party integration (Firebase, payments, geolocation)
+       * Wireframes, prototypes & UI/UX designs in Figma
+       * Agile/Scrum cross-functional collaboration
+       * Code reviews, performance optimization & CI/CD pipelines
+     - Tech Tags: Flutter, Dart, Next.js, React, Node.js, Firebase, MySQL, Figma,
+       REST APIs.
+  2) Education Card:
+     - Degree: BS Computer Science ("University Graduate")
+     - Period: 2019 - 2023
+     - Coursework: Data Structures, Algorithms, Software Engineering, Database
+       Systems, Computer Networks, Mobile Application Development.
+
+4.6 Projects Section (components/sections/Projects.tsx | id="projects")
+- Type: Client Component ("use client")
+- Section Header: "// featured_projects" -> "What I've Built".
+- Project Cards Grid (2 columns, 4 featured projects):
+  1) Stitcho Tailoring App
+     - Type: Mobile | Icon: Scissors
+     - Summary: Custom tailoring management app connecting customers with tailors
+       for measurements, orders, and delivery tracking.
+     - Tech: Flutter, Dart, Firebase, Provider, Google Maps
+     - Status: Private (no public github/demo URL set)
+  2) AI Skincare Analysis
+     - Type: AI | Icon: Brain
+     - Summary: AI-powered skincare app that analyzes facial images to detect
+       skin conditions and recommend personalized products.
+     - Tech: Flutter, Python, TensorFlow, REST API, Firebase
+     - Status: Private
+  3) E-commerce Handcraft Store
+     - Type: Web | Icon: ShoppingBag
+     - Summary: Full-stack e-commerce platform for handcrafted products with
+       admin dashboard, cart, and payment integration.
+     - Tech: Next.js, TypeScript, MySQL, Tailwind CSS, Stripe
+     - Status: Private
+  4) Medicare AI Prediction
+     - Type: AI | Icon: Stethoscope
+     - Summary: AI-powered disease prediction system that analyzes patient
+       symptoms and medical history to suggest potential diagnoses.
+     - Tech: Next.js, Python, scikit-learn, MySQL, REST API
+     - Status: Private
+  (Note: Each project object also defines a `longDescription` field prepared for
+  a future detail view, and cards display "Code"/"Private", optional "Live Demo",
+  and "View Details".)
+- Bottom CTA: "View GitHub Profile" link to https://github.com/qasimali09810.
+
+4.7 Contact Section (components/sections/Contact.tsx | id="contact")
+- Type: Client Component ("use client")
+- Section Header: "// get_in_touch" -> "Contact Me".
+- Left Column (Contact Details):
+  * Email: qasimali09810@gmail.com (mailto link)
+  * Phone: Available on request
+  * GitHub: github.com/qasimali09810
+  * LinkedIn: linkedin.com/in/qasim
+  * Location: Mandi Bahauddin, Punjab, Pakistan
+  * Status Badge: Pulsing green dot + "Available for new opportunities"
+- Right Column (Interactive Contact Form):
+  * Fields: Name, Email, Subject, Message (all required).
+  * Submit Behavior: Transitions state ("idle" -> "sending" -> "sent"), waits
+    500ms, opens a pre-filled `mailto:qasimali09810@gmail.com` email draft,
+    resets the form, and returns to idle after 4 seconds.
+
+4.8 Footer (components/sections/Footer.tsx)
+- Type: Client Component ("use client")
+- 3-Column Layout:
+  * Brand: "<Qasim />" logo + short tagline.
+  * Navigation: 2-column grid of smooth-scroll buttons for all 6 sections.
+  * Connect: Email link, location text, and GitHub / LinkedIn / Email icon links.
+- Bottom Bar:
+  * Dynamic copyright year ("Copyright {year} Qasim. Built with <3 using
+    Next.js & Framer Motion").
+  * "Back to top" button (smooth scrolls to top).
+
+
+5. ADMIN PANEL COMPONENTS & ROUTES (/admin/*)
+--------------------------------------------------------------------------------
+Status: Phase 1 UI Scaffold (visual layout & navigation complete; authentication
+and database persistence planned for future phases).
+
+5.1 Admin Components (components/admin/)
+- AdminShell.tsx:
+  * Checks pathname; renders children directly on `/admin/login`.
+  * On all other `/admin/*` routes, renders `AdminSidebar`, `AdminHeader`, and
+    main content area with grid background.
+- AdminSidebar.tsx:
+  * Fixed 288px (w-72) sidebar on desktop + slide-over drawer on mobile.
+  * Header: "Portfolio Admin / control panel".
+  * 8 Navigation Links:
+    1) Dashboard  (/admin/dashboard)
+    2) Hero       (/admin/hero)
+    3) About      (/admin/about)
+    4) Skills     (/admin/skills)
+    5) Experience (/admin/experience)
+    6) Projects   (/admin/projects)
+    7) Contact    (/admin/contact)
+    8) Settings   (/admin/settings)
+  * Footer link: "Back to portfolio" (/).
+- AdminHeader.tsx:
+  * Sticky top bar displaying the active admin page title and "Phase 1 UI" badge.
+- AdminPageCard.tsx:
+  * Reusable section wrapper with "Portfolio CMS" eyebrow, title, description,
+    and styled dark card container.
+
+5.2 Admin Routes (app/admin/)
+- /admin/layout.tsx         : Applies `AdminShell` to all admin routes.
+- /admin/page.tsx           : Server redirect to `/admin/dashboard`.
+- /admin/login/page.tsx     : Login form UI (Email, Password, Login button).
+- /admin/dashboard/page.tsx : 4 summary stat cards (Sections: 6, Projects: Soon,
+                              Skills: Soon, Messages: Soon).
+- /admin/hero/page.tsx      : Headline & primary action preview cards.
+- /admin/about/page.tsx     : Bio editor placeholder & Experience/Focus/Location cards.
+- /admin/skills/page.tsx    : Placeholder table (Flutter, Next.js, TypeScript,
+                              Tailwind CSS).
+- /admin/experience/page.tsx: 3 draft role cards (Current, Previous, Freelance).
+- /admin/projects/page.tsx  : 3 placeholder project cards (Featured, Mobile, Web).
+- /admin/contact/page.tsx   : 4 disabled inputs (Email, LinkedIn, GitHub, Form).
+- /admin/settings/page.tsx  : 3 locked rows (Site status, SEO defaults, Theme).
+
+
+6. DATABASE SCHEMA & PRISMA CLIENT
+--------------------------------------------------------------------------------
+File: prisma/schema.prisma (PostgreSQL)
+File: prisma.config.ts (reads DATABASE_URL, migrations in prisma/migrations)
+File: lib/prisma.ts (exports singleton `prisma` via `@prisma/adapter-pg`)
+
+Models Defined:
+1) Project
+   - id (cuid), title, description, image (optional), type, techStack,
+     githubUrl (optional), demoUrl (optional), featured (boolean, default false),
+     createdAt, updatedAt
+2) Skill
+   - id (cuid), name, category, level (Int), icon (optional), createdAt, updatedAt
+3) Experience
+   - id (cuid), company, role, startDate, endDate (optional), description,
+     createdAt, updatedAt
+4) Profile
+   - id (cuid), name, title, bio, email, github (optional), linkedin (optional),
+     location (optional), createdAt, updatedAt
+
+
+7. NPM SCRIPTS (package.json)
+--------------------------------------------------------------------------------
+- npm run dev   : Starts Next.js development server (`next dev`)
+- npm run build : Builds production bundle (`next build`)
+- npm run start : Starts production server (`next start`)
+- npm run lint  : Runs ESLint (`eslint`)
+================================================================================
